@@ -84,6 +84,7 @@ grep -qF "\"com.apple.developer.team-identifier\":\"$team\"" <<<"$signed" \
 # (alone it traps); check the binary instead of running it.
 lipo -archs "$app/Contents/Helpers/mirmir" | grep -qx arm64 || { echo "error: the bundled mirmir is not arm64" >&2; exit 1; }
 lipo -archs "$app/Contents/MacOS/Mirmir" | grep -qx arm64 || fail "the app is not arm64 only"
+"$root/scripts/release/check-private-api.sh" "$app"
 
 step "Packaging"
 pkg="$out/Mirmir-$version.pkg"

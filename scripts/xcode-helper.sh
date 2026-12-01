@@ -23,6 +23,12 @@
 #                          without symbols; `release` keeps them; `app-lto`,
 #                          set by scripts/release.sh, adds whole-program
 #                          optimization: smaller, three times slower to build)
+#
+# Every edition, the Mac App Store's and the disk image's, embeds the same
+# mirmir, built without its default `gpu-telemetry` feature: that samples GPU
+# temperature and power through private macOS interfaces, which App Review
+# rejects and the app does not show. GPU utilization comes from public IOKit
+# properties either way.
 set -euo pipefail
 
 app_root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -82,8 +88,8 @@ if ! mlx_ready; then
     mlx_ready || { echo "error: scripts/mlx/setup.sh did not leave MLX $MLX_VERSION at $mlx_link" >&2; exit 1; }
 fi
 
-echo "building mirmir ($profile) in $crate against MLX $MLX_VERSION"
-(cd "$crate" && "${clean_env[@]}" cargo build --profile "$profile" --bin mirmir)
+echo "building mirmir ($profile, without private GPU telemetry) in $crate against MLX $MLX_VERSION"
+(cd "$crate" && "${clean_env[@]}" cargo build --profile "$profile" --bin mirmir --no-default-features)
 
 binary="$crate/target/$out_dir/mirmir"
 mlx_lib="$(cd "$mlx_link" && pwd -P)/lib"
