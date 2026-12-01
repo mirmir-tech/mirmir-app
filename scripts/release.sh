@@ -155,14 +155,16 @@ let frame = NSWindow.frameRect(forContentRect: NSRect(x: 0, y: 0, width: 660, he
 print(Int(frame.height.rounded()))
 SWIFT
 )"
-osascript <<APPLESCRIPT
+bounds="{200, 120, 860, $((120 + window_height))}"
+lay_out_window() {
+    osascript <<APPLESCRIPT
 tell application "Finder"
     tell disk "$volume"
         open
         set current view of container window to icon view
         set toolbar visible of container window to false
         set statusbar visible of container window to false
-        set the bounds of container window to {200, 120, 860, $((120 + window_height))}
+        set the bounds of container window to $bounds
         set options to the icon view options of container window
         set arrangement of options to not arranged
         set icon size of options to 128
@@ -174,12 +176,26 @@ tell application "Finder"
         set position of item "Applications" of container window to {490, 190}
         close
         open
+        set the bounds of container window to $bounds
         update without registering applications
         delay 2
         close
     end tell
 end tell
 APPLESCRIPT
+}
+# Finder can store another window size than the one set (0.7.0's first image
+# opened 920 pt wide, past its background): read back what it stored.
+stored=""
+for attempt in 1 2 3; do
+    lay_out_window
+    sync
+    stored="$(swift scripts/dmg/window-size.swift "$mount/.DS_Store")"
+    [[ "$stored" == "660x$window_height" ]] && break
+    echo "Finder stored a ${stored:-missing} window, not 660x$window_height (attempt $attempt of 3)" >&2
+    sleep 2
+done
+[[ "$stored" == "660x$window_height" ]] || fail "Finder keeps storing a ${stored:-missing} window for the disk image"
 # The volume icon: added to the mounted image (hdiutil -srcfolder drops it)
 # and flagged after Finder has written its layout, which can clear the flag.
 cp "$app/Contents/Resources/AppIcon.icns" "$mount/.VolumeIcon.icns"
