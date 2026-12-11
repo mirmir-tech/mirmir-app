@@ -138,7 +138,7 @@ enum SettingCatalog {
             .scheduling, [("short_prompt", "Short prompts")]
         ),
         "runtime.speculative_draft_tokens": number(
-            "Speculative draft tokens", "1 to 8, for a CUDA checkpoint with a prediction head.", .scheduling, .tokens
+            "Speculative draft tokens", "1 to 8, for a checkpoint with a prediction head (Nemotron-H on CUDA, Qwen3.5 and 3.6 on Metal).", .scheduling, .tokens
         ),
         "runtime.kv_cache_dtype": text(
             "Storage type", "Such as bfloat16 or fp8; the backend checks what it supports.", .kvCache
