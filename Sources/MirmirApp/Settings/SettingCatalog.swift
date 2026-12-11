@@ -138,7 +138,7 @@ enum SettingCatalog {
             .scheduling, [("short_prompt", "Short prompts")]
         ),
         "runtime.speculative_draft_tokens": number(
-            "Speculative draft tokens", "1 to 8, for a CUDA checkpoint with a prediction head.", .scheduling, .tokens
+            "Speculative draft tokens", "1 to 8, for a checkpoint with a prediction head (Nemotron-H on CUDA, Qwen3.5 and 3.6 on Metal).", .scheduling, .tokens
         ),
         "runtime.kv_cache_dtype": text(
             "Storage type", "Such as bfloat16 or fp8; the backend checks what it supports.", .kvCache
@@ -151,6 +151,10 @@ enum SettingCatalog {
         ),
         "runtime.memory_reserve_percent": number("Reserve", "Share of memory kept free of models.", .memory, .percent),
         "runtime.memory_reserve_bytes": number("Fixed reserve", "Memory kept free in addition.", .memory, .bytes),
+        "runtime.output_head": choice(
+            "Output head", "8-bit halves the memory a 16-bit output head reads per token; checkpoint keeps its precision.",
+            .memory, [("checkpoint", "Checkpoint"), ("8bit", "8-bit")]
+        ),
         "runtime.vision_max_pixels": number("Image size limit", "Largest image area after resizing.", .vision, .pixels),
         "runtime.vision_attention_budget_bytes": number("Attention budget", "Workspace for image attention.", .vision, .bytes),
         "runtime.vision_memory_percent": number("Vision memory", "Memory automatic image budgets may use.", .vision, .percent),
